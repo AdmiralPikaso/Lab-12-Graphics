@@ -1,0 +1,5 @@
+/build/
+/.vs/
+/Lab12/.vs/
+/Lab12/x64/
+*.vcxproj.user
