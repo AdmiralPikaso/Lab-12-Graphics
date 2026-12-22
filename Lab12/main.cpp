@@ -30,11 +30,13 @@ namespace
     constexpr char vertexSource[] = R"glsl(#version 330 core
 layout(location = 0) in vec3 aPosition;
 layout(location = 1) in vec3 aColor;
+layout(location = 2) in vec2 aTexCoord;
 
 uniform int shape;
 uniform vec3 translation;
 uniform vec2 scale;
 out vec3 vertexColor;
+out vec2 texCoord;
 
 vec3 rotateXY(vec3 p, float angleX, float angleY)
 {
@@ -50,6 +52,7 @@ vec3 rotateXY(vec3 p, float angleX, float angleY)
 void main()
 {
     vertexColor = aColor;
+    texCoord = aTexCoord;
 
     if (shape == 0)
     {
@@ -77,11 +80,17 @@ void main()
 
     constexpr char fragmentSource[] = R"glsl(#version 330 core
 in vec3 vertexColor;
+in vec2 texCoord;
+uniform int shape;
+uniform sampler2D cubeTexture;
+uniform float colorWeight;
 out vec4 fragmentColor;
 
 void main()
 {
     fragmentColor = vec4(vertexColor, 1.0);
+    if (shape == 1)
+        fragmentColor = mix(texture(cubeTexture, texCoord), fragmentColor, colorWeight);
 }
 )glsl";
 
@@ -115,6 +124,7 @@ void main()
         LOAD_GL(glDeleteProgram, void, (GLuint));
         LOAD_GL(glGetUniformLocation, GLint, (GLuint, const char*));
         LOAD_GL(glUniform1i, void, (GLint, GLint));
+        LOAD_GL(glUniform1f, void, (GLint, GLfloat));
         LOAD_GL(glUniform2f, void, (GLint, GLfloat, GLfloat));
         LOAD_GL(glUniform3f, void, (GLint, GLfloat, GLfloat, GLfloat));
         LOAD_GL(glGenVertexArrays, void, (GLsizei, GLuint*));
@@ -157,15 +167,18 @@ void main()
         GLuint program = 0;
         GLuint vao = 0;
         GLuint vbo = 0;
+        GLuint cubeTexture = 0;
         GLsizei tetrahedronCount = 0;
         GLsizei cubeCount = 0;
         GLsizei circleCount = 0;
         GLint shapeUniform = -1;
         GLint translationUniform = -1;
         GLint scaleUniform = -1;
+        GLint colorWeightUniform = -1;
 
         ~Scene()
         {
+            glDeleteTextures(1, &cubeTexture);
             gl.glDeleteBuffers(1, &vbo);
             gl.glDeleteVertexArrays(1, &vao);
             gl.glUseProgram(0);
@@ -195,6 +208,10 @@ void main()
             shapeUniform = gl.glGetUniformLocation(program, "shape");
             translationUniform = gl.glGetUniformLocation(program, "translation");
             scaleUniform = gl.glGetUniformLocation(program, "scale");
+            colorWeightUniform = gl.glGetUniformLocation(program, "colorWeight");
+            gl.glUseProgram(program);
+            gl.glUniform1i(gl.glGetUniformLocation(program, "cubeTexture"), 0);
+            cubeTexture = createCubeTexture();
 
             auto vertices = makeTetrahedron();
             const auto cube = makeCube();
@@ -216,6 +233,9 @@ void main()
             gl.glEnableVertexAttribArray(1);
             gl.glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex),
                 reinterpret_cast<const void*>(offsetof(Vertex, color)));
+            gl.glEnableVertexAttribArray(2);
+            gl.glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex),
+                reinterpret_cast<const void*>(offsetof(Vertex, texCoord)));
         }
     };
 
@@ -223,6 +243,7 @@ void main()
     {
         sf::Vector3f translation{ 0.12f, -0.18f, 0.0f };
         sf::Vector2f scale{ 1.0f, 0.625f };
+        float colorWeight = 0.5f;
 
         void onKey(sf::Keyboard::Key key)
         {
@@ -236,6 +257,8 @@ void main()
             case Key::W: translation.y += step; break;
             case Key::Q: translation.z -= step; break;
             case Key::E: translation.z += step; break;
+            case Key::Z: colorWeight -= step; break;
+            case Key::X: colorWeight += step; break;
             case Key::Left:  scale.x -= step; break;
             case Key::Right: scale.x += step; break;
             case Key::Down:  scale.y -= step; break;
@@ -244,6 +267,7 @@ void main()
             }
 
             translation.z = std::clamp(translation.z, -2.0f, 1.5f);
+            colorWeight = std::clamp(colorWeight, 0.0f, 1.0f);
             scale.x = std::clamp(scale.x, 0.1f, 1.25f);
             scale.y = std::clamp(scale.y, 0.1f, 1.25f);
         }
@@ -270,6 +294,8 @@ void main()
 
         glViewport(x + side, y, side, side);
         gl.glUniform1i(scene.shapeUniform, 1);
+        gl.glUniform1f(scene.colorWeightUniform, controls.colorWeight);
+        glBindTexture(GL_TEXTURE_2D, scene.cubeTexture);
         glDrawArrays(GL_TRIANGLES, scene.tetrahedronCount, scene.cubeCount);
 
         glViewport(x + 2 * side, y, side, side);

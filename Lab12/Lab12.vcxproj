@@ -52,6 +52,7 @@
   <ItemGroup>
     <ClCompile Include="main.cpp" />
     <ClCompile Include="GradientShapes.cpp" />
+    <ClCompile Include="TexturedCube.cpp" />
     <ClInclude Include="GradientShapes.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

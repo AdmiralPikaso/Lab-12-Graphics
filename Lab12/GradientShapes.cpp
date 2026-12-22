@@ -45,29 +45,6 @@ std::vector<Vertex> makeTetrahedron()
     };
 }
 
-std::vector<Vertex> makeCube()
-{
-    constexpr float s = 0.5f;
-    const Vertex black{ { s, -s, -s }, { 0.0f, 0.0f, 0.0f } };
-    const Vertex red{ { -s, -s, -s }, { 1.0f, 0.0f, 0.0f } };
-    const Vertex green{ { s, s, -s }, { 0.0f, 1.0f, 0.0f } };
-    const Vertex blue{ { s, -s, s }, { 0.0f, 0.0f, 1.0f } };
-    const Vertex yellow{ { -s, s, -s }, { 1.0f, 1.0f, 0.0f } };
-    const Vertex magenta{ { -s, -s, s }, { 1.0f, 0.0f, 1.0f } };
-    const Vertex cyan{ { s, s, s }, { 0.0f, 1.0f, 1.0f } };
-    const Vertex white{ { -s, s, s }, { 1.0f, 1.0f, 1.0f } };
-
-    return {
-        // Each face is made of two triangles.
-        red, yellow, white, red, white, magenta,
-        black, blue, cyan, black, cyan, green,
-        black, red, magenta, black, magenta, blue,
-        green, cyan, white, green, white, yellow,
-        black, green, yellow, black, yellow, red,
-        blue, magenta, white, blue, white, cyan
-    };
-}
-
 std::vector<Vertex> makeCircle()
 {
     constexpr float radius = 0.8f;

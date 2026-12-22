@@ -15,6 +15,9 @@
     <ClCompile Include="GradientShapes.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
+    <ClCompile Include="TexturedCube.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
     <ClInclude Include="GradientShapes.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
