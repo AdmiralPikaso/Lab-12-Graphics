@@ -30,6 +30,7 @@
     <OutDir>$(MSBuildProjectDirectory)\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(OutDir)obj\</IntDir>
     <SfmlRoot Condition="'$(SFML_ROOT)' != ''">$(SFML_ROOT)</SfmlRoot>
+    <SfmlRoot Condition="'$(SfmlRoot)' == '' and Exists('C:\Libraries\SFML-3.1.0\include\SFML\OpenGL.hpp')">C:\Libraries\SFML-3.1.0</SfmlRoot>
     <SfmlRoot Condition="'$(SfmlRoot)' == ''">$(MSBuildProjectDirectory)\..\build\sfml\$(Platform)</SfmlRoot>
     <SfmlDebugSuffix Condition="'$(Configuration)' == 'Debug'">-d</SfmlDebugSuffix>
   </PropertyGroup>
@@ -54,6 +55,8 @@
     <ClCompile Include="GradientShapes.cpp" />
     <ClCompile Include="TexturedCube.cpp" />
     <ClInclude Include="GradientShapes.h" />
+    <ClInclude Include="stb_image.h" />
+    <None Include="assets\cube_texture.png" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

@@ -13,4 +13,5 @@ struct Vertex
 std::vector<Vertex> makeTetrahedron();
 std::vector<Vertex> makeCube();
 unsigned int createCubeTexture();
+unsigned int createSecondCubeTexture(const char* path);
 std::vector<Vertex> makeCircle();
